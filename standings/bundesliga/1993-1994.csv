@@ -1,0 +1,19 @@
+position,team_name,played,wins,draws,losses,goals_for,goals_against,goal_difference,points
+1,Bayern Munich,34,17,10,7,68,37,31,61
+2,Kaiserslautern,34,18,7,9,64,36,28,61
+3,Dortmund,34,15,9,10,49,45,4,54
+4,Ein Frankfurt,34,15,8,11,57,41,16,53
+5,Leverkusen,34,14,11,9,60,47,13,53
+6,Karlsruhe,34,14,10,10,46,43,3,52
+7,Stuttgart,34,13,11,10,51,43,8,50
+8,Duisburg,34,14,8,12,41,52,-11,50
+9,Werder Bremen,34,13,10,11,51,44,7,49
+10,M'Gladbach,34,14,7,13,65,59,6,49
+11,FC Koln,34,14,6,14,49,51,-2,48
+12,Hamburg,34,13,8,13,48,52,-4,47
+13,Dresden,34,10,14,10,33,44,-11,44
+14,Schalke 04,34,10,9,15,38,50,-12,39
+15,Freiburg,34,10,8,16,54,57,-3,38
+16,Nurnberg,34,10,8,16,41,55,-14,38
+17,Wattenscheid,34,6,11,17,48,70,-22,29
+18,Leipzig,34,3,11,20,32,69,-37,20
