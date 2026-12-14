@@ -76,9 +76,8 @@ def validateData(df, sourceName="dataset"):
             raise ValueError(f"Error in column {col} of {sourceName}")
         df[col] = df[col].astype(int)
 
-    # run the normalizeName to standardize team names across all seasons
-    df["team_name"] = df["team_name"].apply(normalizeName)
-
+    # run the normalizeName to standardize the duplicated teams + run the mapClubNames to get the official club names
+    df["team_name"] = df["team_name"].apply(normalizeName).apply(mapClubNames)
     return df.sort_values(by="position").reset_index(drop=True)
 
 
