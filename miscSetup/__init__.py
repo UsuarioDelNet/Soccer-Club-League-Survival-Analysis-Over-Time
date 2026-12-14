@@ -1,0 +1,1 @@
+# needed, even empty, to resolve paths in my modules scripts

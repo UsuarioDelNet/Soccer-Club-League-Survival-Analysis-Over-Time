@@ -1,0 +1,261 @@
+all clubs found by checkClubs.py
+their names in the list and their official names are both written
+note: 3 clubs were repeated in the code but only represent 1 club
+- Dusseldorf/Fortuna Dusseldorf
+- M'Gladbach/M'gladbach
+- Villareal/Villarreal
+
+
+
+bundesliga: 46/46
+1/46 Aachen --> Alemannia Aachen
+2/46 Augsburg --> FC Augsburg
+3/46 Bayern Munich --> FC Bayern Munich
+4/46 Bielefeld --> Arminia Bielefeld
+5/46 Bochum --> VfL Bochum
+6/46 Braunschweig --> Eintracht Braunschweig
+7/46 Cottbus --> Energie Cottbus
+8/46 Darmstadt --> SV Darmstadt 98
+9/46 Dortmund --> Borussia Dortmund
+10/46 Dresden --> Dynamo Dresden
+11/46 Duisburg --> MSV Duisburg
+12/46 Dusseldorf --> Fortuna Düsseldorf --> copy of another name and is excluded, will be normalized
+13/46 Ein Frankfurt --> Eintracht Frankfurt
+14/46 FC Koln --> 1. FC Köln
+15/46 Fortuna Dusseldorf --> Fortuna Düsseldorf
+16/46 Freiburg --> SC Freiburg
+17/46 Greuther Furth --> SpVgg Greuther Fürth
+18/46 Hamburg --> Hamburger SV
+19/46 Hannover --> Hannover 96
+20/46 Hansa Rostock --> F.C. Hansa Rostock
+21/46 Heidenheim --> 1. FC Heidenheim
+22/46 Hertha --> Hertha BSC
+23/46 Hoffenheim --> TSG 1899 Hoffenheim
+24/46 Holstein Kiel --> Holstein Kiel
+25/46 Ingolstadt --> FC Ingolstadt 04
+26/46 Kaiserslautern --> 1. FC Kaiserslautern
+27/46 Karlsruhe --> Karlsruher SC
+28/46 Leipzig --> VfB Leipzig
+29/46 Leverkusen --> Bayer 04 Leverkusen
+30/46 M'Gladbach --> Borussia Mönchengladbach
+31/46 M'gladbach --> Borussia Mönchengladbach --> copy of another name and is excluded, will be normalized
+32/46 Mainz --> 1. FSV Mainz 05
+33/46 Munich 1860 --> TSV 1860 Munich
+34/46 Nurnberg --> 1. FC Nürnberg
+35/46 Paderborn --> SC Paderborn 07
+36/46 RB Leipzig --> RB Leipzig
+37/46 Schalke 04 --> FC Schalke 04
+38/46 St Pauli --> FC St. Pauli
+39/46 Stuttgart --> VfB Stuttgart
+40/46 Uerdingen --> KFC Uerdingen 05
+41/46 Ulm --> SSV Ulm 1846
+42/46 Union Berlin --> 1. FC Union Berlin
+43/46 Unterhaching --> SpVgg Unterhaching
+44/46 Wattenscheid --> SG Wattenscheid 09
+45/46 Werder Bremen --> SV Werder Bremen
+46/46 Wolfsburg --> VfL Wolfsburg
+
+la-liga: 49/49
+1/49 Alaves --> Deportivo Alavés
+2/49 Albacete --> Albacete Balompié
+3/49 Almeria --> UD Almería
+4/49 Ath Bilbao --> Athletic Bilbao
+5/49 Ath Madrid --> Atlético Madrid
+6/49 Barcelona --> FC Barcelona
+7/49 Betis --> Real Betis
+8/49 Cadiz --> Cádiz CF
+9/49 Celta --> Celta Vigo
+10/49 Compostela --> SD Compostela
+11/49 Cordoba --> Córdoba CF
+12/49 Eibar --> SD Eibar
+13/49 Elche --> Elche CF
+14/49 Espanol --> RCD Espanyol
+15/49 Extremadura --> CF Extremadura
+16/49 Getafe --> Getafe CF
+17/49 Gimnastic --> Gimnàstic de Tarragona
+18/49 Girona --> Girona FC
+19/49 Granada --> Granada CF
+20/49 Hercules --> Hércules CF
+21/49 Huesca --> SD Huesca
+22/49 La Coruna --> Deportivo La Coruña
+23/49 Las Palmas --> UD Las Palmas
+24/49 Leganes --> CD Leganés
+25/49 Lerida --> UE Lleida
+26/49 Levante --> Levante UD
+27/49 Logrones --> CD Logroñés
+28/49 Malaga --> Málaga CF
+29/49 Mallorca --> RCD Mallorca
+30/49 Merida --> CP Mérida
+31/49 Murcia --> Real Murcia
+32/49 Numancia --> CD Numancia
+33/49 Osasuna --> CA Osasuna
+34/49 Oviedo --> Real Oviedo
+35/49 Real Madrid --> Real Madrid CF
+36/49 Recreativo --> Recreativo de Huelva
+37/49 Salamanca --> UD Salamanca
+38/49 Santander --> Racing Santander
+39/49 Sevilla --> Sevilla FC
+40/49 Sociedad --> Real Sociedad
+41/49 Sp Gijon --> Sporting Gijón
+42/49 Tenerife --> CD Tenerife
+43/49 Valencia --> Valencia CF
+44/49 Valladolid --> Real Valladolid
+45/49 Vallecano --> Rayo Vallecano
+46/49 Villareal --> Villarreal CF --> copy of another name and is excluded, will be normalized
+47/49 Villarreal --> Villarreal CF 
+48/49 Xerez --> Xerez CD
+49/49 Zaragoza --> Real Zaragoza
+
+ligue-1: 45/45
+1/45 Ajaccio --> AC Ajaccio
+2/45 Ajaccio GFCO --> Gazélec Ajaccio
+3/45 Amiens --> Amiens SC
+4/45 Angers --> Angers SCO
+5/45 Arles --> AC Arles-Avignon
+6/45 Auxerre --> AJ Auxerre
+7/45 Bastia --> SC Bastia
+8/45 Bordeaux --> FC Girondins de Bordeaux
+9/45 Boulogne --> US Boulogne
+10/45 Brest --> Stade Brestois 29
+11/45 Caen --> Stade Malherbe Caen
+12/45 Cannes --> AS Cannes
+13/45 Chateauroux --> LB Châteauroux
+14/45 Clermont --> Clermont Foot 63
+15/45 Dijon --> Dijon FCO
+16/45 Evian Thonon Gaillard --> Évian Thonon Gaillard FC
+17/45 Grenoble --> Grenoble Foot 38
+18/45 Gueugnon --> FC Gueugnon
+19/45 Guingamp --> En Avant Guingamp
+20/45 Istres --> FC Istres
+21/45 Le Havre --> Le Havre AC
+22/45 Le Mans --> Le Mans FC
+23/45 Lens --> RC Lens
+24/45 Lille --> Lille OSC
+25/45 Lorient --> FC Lorient
+26/45 Lyon --> Olympique Lyonnais
+27/45 Marseille --> Olympique de Marseille
+28/45 Martigues --> FC Martigues
+29/45 Metz --> FC Metz
+30/45 Monaco --> AS Monaco FC
+31/45 Montpellier --> Montpellier HSC
+32/45 Nancy --> AS Nancy Lorraine
+33/45 Nantes --> FC Nantes
+34/45 Nice --> OGC Nice
+35/45 Nimes --> Nîmes Olympique
+36/45 Paris SG --> Paris Saint-Germain
+37/45 Reims --> Stade de Reims
+38/45 Rennes --> Stade Rennais FC
+39/45 Sedan --> CS Sedan Ardennes
+40/45 Sochaux --> FC Sochaux-Montbéliard
+41/45 St Etienne --> AS Saint-Étienne
+42/45 Strasbourg --> RC Strasbourg Alsace
+43/45 Toulouse --> Toulouse FC
+44/45 Troyes --> ESTAC Troyes
+45/45 Valenciennes --> Valenciennes FC
+
+premier-league: 51/51
+1/51 Arsenal --> Arsenal FC
+2/51 Aston Villa --> Aston Villa FC
+3/51 Barnsley --> Barnsley FC
+4/51 Birmingham --> Birmingham City FC
+5/51 Blackburn --> Blackburn Rovers FC
+6/51 Blackpool --> Blackpool FC
+7/51 Bolton --> Bolton Wanderers FC
+8/51 Bournemouth --> AFC Bournemouth
+9/51 Bradford --> Bradford City AFC
+10/51 Brentford --> Brentford FC
+11/51 Brighton --> Brighton & Hove Albion FC
+12/51 Burnley --> Burnley FC
+13/51 Cardiff --> Cardiff City FC
+14/51 Charlton --> Charlton Athletic FC
+15/51 Chelsea --> Chelsea FC
+16/51 Coventry --> Coventry City FC
+17/51 Crystal Palace --> Crystal Palace FC
+18/51 Derby --> Derby County FC
+19/51 Everton --> Everton FC
+20/51 Fulham --> Fulham FC
+21/51 Huddersfield --> Huddersfield Town AFC
+22/51 Hull --> Hull City AFC
+23/51 Ipswich --> Ipswich Town FC
+24/51 Leeds --> Leeds United FC
+25/51 Leicester --> Leicester City FC
+26/51 Liverpool --> Liverpool FC
+27/51 Luton --> Luton Town FC
+28/51 Man City --> Manchester City FC
+29/51 Man United --> Manchester United FC
+30/51 Middlesbrough --> Middlesbrough FC
+31/51 Newcastle --> Newcastle United FC
+32/51 Norwich --> Norwich City FC
+33/51 Nott'm Forest --> Nottingham Forest FC
+34/51 Oldham --> Oldham Athletic AFC
+35/51 Portsmouth --> Portsmouth FC
+36/51 QPR --> Queens Park Rangers FC
+37/51 Reading --> Reading FC
+38/51 Sheffield United --> Sheffield United FC
+39/51 Sheffield Weds --> Sheffield Wednesday FC
+40/51 Southampton --> Southampton FC
+41/51 Stoke --> Stoke City FC
+42/51 Sunderland --> Sunderland AFC
+43/51 Swansea --> Swansea City AFC
+44/51 Swindon --> Swindon Town FC
+45/51 Tottenham --> Tottenham Hotspur FC
+46/51 Watford --> Watford FC
+47/51 West Brom --> West Bromwich Albion FC
+48/51 West Ham --> West Ham United FC
+49/51 Wigan --> Wigan Athletic FC
+50/51 Wimbledon --> Wimbledon FC
+51/51 Wolves --> Wolverhampton Wanderers FC
+
+serie-a: 52/52
+1/52 Ancona --> AC Ancona
+2/52 Ascoli --> Ascoli Calcio 1898 FC
+3/52 Atalanta --> Atalanta BC
+4/52 Bari --> SSC Bari
+5/52 Benevento --> Benevento Calcio
+6/52 Bologna --> Bologna FC 1909
+7/52 Brescia --> Brescia Calcio
+8/52 Cagliari --> Cagliari Calcio
+9/52 Carpi --> Carpi FC 1909
+10/52 Catania --> Catania FC
+11/52 Cesena --> Cesena FC
+12/52 Chievo --> AC ChievoVerona
+13/52 Como --> Como 1907
+14/52 Cremonese --> US Cremonese
+15/52 Crotone --> FC Crotone
+16/52 Empoli --> Empoli FC
+17/52 Fiorentina --> ACF Fiorentina
+18/52 Foggia --> Calcio Foggia 1920
+19/52 Frosinone --> Frosinone Calcio
+20/52 Genoa --> Genoa CFC
+21/52 Inter --> Inter Milan
+22/52 Juventus --> Juventus FC
+23/52 Lazio --> SS Lazio
+24/52 Lecce --> US Lecce
+25/52 Livorno --> AS Livorno Calcio
+26/52 Messina --> ACR Messina
+27/52 Milan --> AC Milan
+28/52 Modena --> Modena FC 2018
+29/52 Monza --> AC Monza
+30/52 Napoli --> SSC Napoli
+31/52 Novara --> Novara FC
+32/52 Padova --> Calcio Padova
+33/52 Palermo --> Palermo FC
+34/52 Parma --> Parma Calcio 1913
+35/52 Perugia --> AC Perugia Calcio
+36/52 Pescara --> Delfino Pescara 1936
+37/52 Piacenza --> Piacenza Calcio 1919
+38/52 Reggiana --> AC Reggiana 1919
+39/52 Reggina --> Reggina 1914
+40/52 Roma --> AS Roma
+41/52 Salernitana --> US Salernitana 1919
+42/52 Sampdoria --> UC Sampdoria
+43/52 Sassuolo --> US Sassuolo Calcio
+44/52 Siena --> Robur Siena
+45/52 Spal --> SPAL
+46/52 Spezia --> Spezia Calcio
+47/52 Torino --> Torino FC
+48/52 Treviso --> Treviso FBC 1993
+49/52 Udinese --> Udinese Calcio
+50/52 Venezia --> Venezia FC
+51/52 Verona --> Hellas Verona FC
+52/52 Vicenza --> LR Vicenza

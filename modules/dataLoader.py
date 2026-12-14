@@ -8,14 +8,9 @@ Locates, loads, cleans, and validates the data from the CSV files in the "data" 
 
 from pathlib import Path
 import pandas as pd
-
-# if one of the club names changed, run teamMapping to normalize the names across all seasons
-try:
-    from modules.teamMapping import normalizeName
-except ImportError:
-    def normalizeName(name):
-        return str(name).strip()
-
+# to get the names of the clubs consistent w/their official names
+from modules.nameNormalization import normalizeName
+from modules.teamMapping import mapClubNames
 
 # the default path to the data folder
 # all in caps bc its a constant variable

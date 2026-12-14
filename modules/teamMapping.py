@@ -1,133 +1,273 @@
 """
-Module: team_mapping.py
-Authors: Daniel Liss, Sergio Espinal
-Course: AAI/CPE/EE 551 - Python Programming
-Description: Standardizes historical club names across seasons to prevent
-             false-positive promotion/relegation detection caused by spelling
-             variations, sponsor changes, or club rebrandings.
+teamMapping.py
+Author: Daniel Liss
+CPE/EE 551 Final Project
 
-Historical Exceptions Documented:
-    1. Wimbledon -> Milton Keynes Dons (2004 relocation/rebranding; AFC Wimbledon
-       treated separately in lower tiers).
-    2. Racing Santander / Real Racing Club -> standardized to "Racing Santander".
-    3. Paris SG / Paris Saint Germain -> standardized to "Paris Saint-Germain".
-    4. Bayern Munich / Bayern München -> standardized to "Bayern Munich".
-    5. Internazionale / Inter Milan -> standardized to "Inter Milan".
-    6. Administrative/bankruptcy demotions (e.g., Juventus 2006 Calciopoli,
-       Rangers/Parma/Bordeaux financial relegations) are kept as standard
-       relegation events in set comparisons unless otherwise noted in analysis.
+Changes the shorthand club names in the data to their official club names
 """
 
-import pandas as pd
-
-
-# Dictionary mapping historical/variant club names to a single canonical name
-TEAM_ALIASES: dict[str, str] = {
-    # Premier League
-    "Man Utd": "Manchester United",
-    "Manchester Utd": "Manchester United",
-    "Man City": "Manchester City",
-    "Spurs": "Tottenham Hotspur",
-    "Tottenham": "Tottenham Hotspur",
-    "Newcastle": "Newcastle United",
-    "West Ham": "West Ham United",
-    "Wolves": "Wolverhampton Wanderers",
-    "Nott'm Forest": "Nottingham Forest",
-    "Sheffield Utd": "Sheffield United",
-    "Leicester": "Leicester City",
-    "Leeds": "Leeds United",
-    "Wimbledon": "Milton Keynes Dons",
-    # La Liga
-    "Atlético Madrid": "Atletico Madrid",
-    "Athletic Bilbao": "Athletic Club",
-    "Deportivo": "Deportivo La Coruña",
-    "Real Betis": "Betis",
-    "Celta": "Celta Vigo",
-    "Real Sociedad": "Sociedad",
-    "Racing": "Racing Santander",
-    "Real Racing Club": "Racing Santander",
-    # Bundesliga
-    "Bayern München": "Bayern Munich",
-    "FC Bayern Munich": "Bayern Munich",
+OFFICIALCLUBS = {
+    # dupes are handled in nameNormalization.py
+    # Bundesliga (44/44)
+    "Aachen": "Alemannia Aachen",
+    "Augsburg": "FC Augsburg",
+    "Bayern Munich": "FC Bayern Munich",
+    "Bielefeld": "Arminia Bielefeld",
+    "Bochum": "VfL Bochum",
+    "Braunschweig": "Eintracht Braunschweig",
+    "Cottbus": "Energie Cottbus",
+    "Darmstadt": "SV Darmstadt 98",
     "Dortmund": "Borussia Dortmund",
-    "M'gladbach": "Borussia Mönchengladbach",
-    "Borussia Monchengladbach": "Borussia Mönchengladbach",
-    "FC Köln": "1. FC Köln",
+    "Dresden": "Dynamo Dresden",
+    "Duisburg": "MSV Duisburg",
+    "Ein Frankfurt": "Eintracht Frankfurt",
     "FC Koln": "1. FC Köln",
-    "Leverkusen": "Bayer Leverkusen",
-    # Serie A
-    "Internazionale": "Inter Milan",
-    "Inter": "Inter Milan",
-    "AC Milan": "Milan",
-    "ChievoVerona": "Chievo Verona",
-    "Chievo": "Chievo Verona",
-    "Hellas Verona": "Verona",
-    # Ligue 1
+    "Fortuna Dusseldorf": "Fortuna Düsseldorf",
+    "Freiburg": "SC Freiburg",
+    "Greuther Furth": "SpVgg Greuther Fürth",
+    "Hamburg": "Hamburger SV",
+    "Hannover": "Hannover 96",
+    "Hansa Rostock": "F.C. Hansa Rostock",
+    "Heidenheim": "1. FC Heidenheim",
+    "Hertha": "Hertha BSC",
+    "Hoffenheim": "TSG 1899 Hoffenheim",
+    "Holstein Kiel": "Holstein Kiel",
+    "Ingolstadt": "FC Ingolstadt 04",
+    "Kaiserslautern": "1. FC Kaiserslautern",
+    "Karlsruhe": "Karlsruher SC",
+    "Leipzig": "VfB Leipzig",
+    "Leverkusen": "Bayer 04 Leverkusen",
+    "M'gladbach": "Borussia Mönchengladbach",
+    "Mainz": "1. FSV Mainz 05",
+    "Munich 1860": "TSV 1860 Munich",
+    "Nurnberg": "1. FC Nürnberg",
+    "Paderborn": "SC Paderborn 07",
+    "RB Leipzig": "RB Leipzig",
+    "Schalke 04": "FC Schalke 04",
+    "St Pauli": "FC St. Pauli",
+    "Stuttgart": "VfB Stuttgart",
+    "Uerdingen": "KFC Uerdingen 05",
+    "Ulm": "SSV Ulm 1846",
+    "Union Berlin": "1. FC Union Berlin",
+    "Unterhaching": "SpVgg Unterhaching",
+    "Wattenscheid": "SG Wattenscheid 09",
+    "Werder Bremen": "SV Werder Bremen",
+    "Wolfsburg": "VfL Wolfsburg",
+
+    # LaLiga (48/48)
+    "Alaves": "Deportivo Alavés",
+    "Albacete": "Albacete Balompié",
+    "Almeria": "UD Almería",
+    "Ath Bilbao": "Athletic Bilbao",
+    "Ath Madrid": "Atlético Madrid",
+    "Barcelona": "FC Barcelona",
+    "Betis": "Real Betis",
+    "Cadiz": "Cádiz CF",
+    "Celta": "Celta Vigo",
+    "Compostela": "SD Compostela",
+    "Cordoba": "Córdoba CF",
+    "Eibar": "SD Eibar",
+    "Elche": "Elche CF",
+    "Espanol": "RCD Espanyol",
+    "Extremadura": "CF Extremadura",
+    "Getafe": "Getafe CF",
+    "Gimnastic": "Gimnàstic de Tarragona",
+    "Girona": "Girona FC",
+    "Granada": "Granada CF",
+    "Hercules": "Hércules CF",
+    "Huesca": "SD Huesca",
+    "La Coruna": "Deportivo La Coruña",
+    "Las Palmas": "UD Las Palmas",
+    "Leganes": "CD Leganés",
+    "Lerida": "UE Lleida",
+    "Levante": "Levante UD",
+    "Logrones": "CD Logroñés",
+    "Malaga": "Málaga CF",
+    "Mallorca": "RCD Mallorca",
+    "Merida": "CP Mérida",
+    "Murcia": "Real Murcia",
+    "Numancia": "CD Numancia",
+    "Osasuna": "CA Osasuna",
+    "Oviedo": "Real Oviedo",
+    "Real Madrid": "Real Madrid CF",
+    "Recreativo": "Recreativo de Huelva",
+    "Salamanca": "UD Salamanca",
+    "Santander": "Racing Santander",
+    "Sevilla": "Sevilla FC",
+    "Sociedad": "Real Sociedad",
+    "Sp Gijon": "Sporting Gijón",
+    "Tenerife": "CD Tenerife",
+    "Valencia": "Valencia CF",
+    "Valladolid": "Real Valladolid",
+    "Vallecano": "Rayo Vallecano",
+    "Villarreal": "Villarreal CF",
+    "Xerez": "Xerez CD",
+    "Zaragoza": "Real Zaragoza",
+
+    # Ligue 1 (45/45)
+    "Ajaccio": "AC Ajaccio",
+    "Ajaccio GFCO": "Gazélec Ajaccio",
+    "Amiens": "Amiens SC",
+    "Angers": "Angers SCO",
+    "Arles": "AC Arles-Avignon",
+    "Auxerre": "AJ Auxerre",
+    "Bastia": "SC Bastia",
+    "Bordeaux": "FC Girondins de Bordeaux",
+    "Boulogne": "US Boulogne",
+    "Brest": "Stade Brestois 29",
+    "Caen": "Stade Malherbe Caen",
+    "Cannes": "AS Cannes",
+    "Chateauroux": "LB Châteauroux",
+    "Clermont": "Clermont Foot 63",
+    "Dijon": "Dijon FCO",
+    "Evian Thonon Gaillard": "Évian Thonon Gaillard FC",
+    "Grenoble": "Grenoble Foot 38",
+    "Gueugnon": "FC Gueugnon",
+    "Guingamp": "En Avant Guingamp",
+    "Istres": "FC Istres",
+    "Le Havre": "Le Havre AC",
+    "Le Mans": "Le Mans FC",
+    "Lens": "RC Lens",
+    "Lille": "Lille OSC",
+    "Lorient": "FC Lorient",
+    "Lyon": "Olympique Lyonnais",
+    "Marseille": "Olympique de Marseille",
+    "Martigues": "FC Martigues",
+    "Metz": "FC Metz",
+    "Monaco": "AS Monaco FC",
+    "Montpellier": "Montpellier HSC",
+    "Nancy": "AS Nancy Lorraine",
+    "Nantes": "FC Nantes",
+    "Nice": "OGC Nice",
+    "Nimes": "Nîmes Olympique",
     "Paris SG": "Paris Saint-Germain",
-    "Paris Saint Germain": "Paris Saint-Germain",
-    "PSG": "Paris Saint-Germain",
-    "St-Étienne": "Saint-Étienne",
-    "Saint-Etienne": "Saint-Étienne",
-    "Olympique Lyonnais": "Lyon",
-    "Olympique de Marseille": "Marseille",
+    "Reims": "Stade de Reims",
+    "Rennes": "Stade Rennais FC",
+    "Sedan": "CS Sedan Ardennes",
+    "Sochaux": "FC Sochaux-Montbéliard",
+    "St Etienne": "AS Saint-Étienne",
+    "Strasbourg": "RC Strasbourg Alsace",
+    "Toulouse": "Toulouse FC",
+    "Troyes": "ESTAC Troyes",
+    "Valenciennes": "Valenciennes FC",
+
+    # Premier League (51/51)
+    "Arsenal": "Arsenal FC",
+    "Aston Villa": "Aston Villa FC",
+    "Barnsley": "Barnsley FC",
+    "Birmingham": "Birmingham City FC",
+    "Blackburn": "Blackburn Rovers FC",
+    "Blackpool": "Blackpool FC",
+    "Bolton": "Bolton Wanderers FC",
+    "Bournemouth": "AFC Bournemouth",
+    "Bradford": "Bradford City AFC",
+    "Brentford": "Brentford FC",
+    "Brighton": "Brighton & Hove Albion FC",
+    "Burnley": "Burnley FC",
+    "Cardiff": "Cardiff City FC",
+    "Charlton": "Charlton Athletic FC",
+    "Chelsea": "Chelsea FC",
+    "Coventry": "Coventry City FC",
+    "Crystal Palace": "Crystal Palace FC",
+    "Derby": "Derby County FC",
+    "Everton": "Everton FC",
+    "Fulham": "Fulham FC",
+    "Huddersfield": "Huddersfield Town AFC",
+    "Hull": "Hull City AFC",
+    "Ipswich": "Ipswich Town FC",
+    "Leeds": "Leeds United FC",
+    "Leicester": "Leicester City FC",
+    "Liverpool": "Liverpool FC",
+    "Luton": "Luton Town FC",
+    "Man City": "Manchester City FC",
+    "Man United": "Manchester United FC",
+    "Middlesbrough": "Middlesbrough FC",
+    "Newcastle": "Newcastle United FC",
+    "Norwich": "Norwich City FC",
+    "Nott'm Forest": "Nottingham Forest FC",
+    "Oldham": "Oldham Athletic AFC",
+    "Portsmouth": "Portsmouth FC",
+    "QPR": "Queens Park Rangers FC",
+    "Reading": "Reading FC",
+    "Sheffield United": "Sheffield United FC",
+    "Sheffield Weds": "Sheffield Wednesday FC",
+    "Southampton": "Southampton FC",
+    "Stoke": "Stoke City FC",
+    "Sunderland": "Sunderland AFC",
+    "Swansea": "Swansea City AFC",
+    "Swindon": "Swindon Town FC",
+    "Tottenham": "Tottenham Hotspur FC",
+    "Watford": "Watford FC",
+    "West Brom": "West Bromwich Albion FC",
+    "West Ham": "West Ham United FC",
+    "Wigan": "Wigan Athletic FC",
+    "Wimbledon": "Wimbledon FC",
+    "Wolves": "Wolverhampton Wanderers FC",
+
+    # Serie A (52/52)
+    "Ancona": "AC Ancona",
+    "Ascoli": "Ascoli Calcio 1898 FC",
+    "Atalanta": "Atalanta BC",
+    "Bari": "SSC Bari",
+    "Benevento": "Benevento Calcio",
+    "Bologna": "Bologna FC 1909",
+    "Brescia": "Brescia Calcio",
+    "Cagliari": "Cagliari Calcio",
+    "Carpi": "Carpi FC 1909",
+    "Catania": "Catania FC",
+    "Cesena": "Cesena FC",
+    "Chievo": "AC ChievoVerona",
+    "Como": "Como 1907",
+    "Cremonese": "US Cremonese",
+    "Crotone": "FC Crotone",
+    "Empoli": "Empoli FC",
+    "Fiorentina": "ACF Fiorentina",
+    "Foggia": "Calcio Foggia 1920",
+    "Frosinone": "Frosinone Calcio",
+    "Genoa": "Genoa CFC",
+    "Inter": "Inter Milan",
+    "Juventus": "Juventus FC",
+    "Lazio": "SS Lazio",
+    "Lecce": "US Lecce",
+    "Livorno": "AS Livorno Calcio",
+    "Messina": "ACR Messina",
+    "Milan": "AC Milan",
+    "Modena": "Modena FC 2018",
+    "Monza": "AC Monza",
+    "Napoli": "SSC Napoli",
+    "Novara": "Novara FC",
+    "Padova": "Calcio Padova",
+    "Palermo": "Palermo FC",
+    "Parma": "Parma Calcio 1913",
+    "Perugia": "AC Perugia Calcio",
+    "Pescara": "Delfino Pescara 1936",
+    "Piacenza": "Piacenza Calcio 1919",
+    "Reggiana": "AC Reggiana 1919",
+    "Reggina": "Reggina 1914",
+    "Roma": "AS Roma",
+    "Salernitana": "US Salernitana 1919",
+    "Sampdoria": "UC Sampdoria",
+    "Sassuolo": "US Sassuolo Calcio",
+    "Siena": "Robur Siena",
+    "Spal": "SPAL",
+    "Spezia": "Spezia Calcio",
+    "Torino": "Torino FC",
+    "Treviso": "Treviso FBC 1993",
+    "Udinese": "Udinese Calcio",
+    "Venezia": "Venezia FC",
+    "Verona": "Hellas Verona FC",
+    "Vicenza": "LR Vicenza",
 }
 
 
-def standardize_team_name(name: str, aliases: dict[str, str] | None = None) -> str:
+def mapClubNames(name):
     """
-    Converts a raw club name string into its standardized canonical name.
-
-    Args:
-        name (str): Raw club name from a CSV standings row.
-        aliases (dict[str, str] | None): Optional custom alias dictionary.
-                                         Defaults to TEAM_ALIASES.
-
-    Returns:
-        str: Standardized club name with extra whitespace removed.
-
-    Raises:
-        TypeError: If name is None or not convertible to a valid string.
+    Translates a normalized shorthand club name into its official full club name.
     """
-    if name is None or (isinstance(name, float) and pd.isna(name)):
-        raise TypeError("Club name cannot be None or NaN.")
-
-    lookup = aliases if aliases is not None else TEAM_ALIASES
-    cleaned_name = " ".join(str(name).strip().split())
-    return lookup.get(cleaned_name, cleaned_name)
-
-
-def apply_team_mapping(
-    df: pd.DataFrame,
-    column: str = "club",
-    aliases: dict[str, str] | None = None,
-) -> pd.DataFrame:
-    """
-    Applies standardize_team_name() across an entire DataFrame column.
-
-    Args:
-        df (pd.DataFrame): Standings DataFrame containing a club name column.
-        column (str): Name of the column containing club names (default 'club').
-        aliases (dict[str, str] | None): Optional custom alias dictionary.
-
-    Returns:
-        pd.DataFrame: Copy of the DataFrame with standardized club names.
-
-    Raises:
-        KeyError: If the specified club column does not exist in the DataFrame.
-    """
-    if column not in df.columns:
-        raise KeyError(f"Column '{column}' not found in DataFrame.")
-
-    mapped_df = df.copy()
-    mapped_df[column] = mapped_df[column].apply(
-        lambda raw_name: standardize_team_name(raw_name, aliases=aliases)
-    )
-    return mapped_df
-
+    officialName = str(name).strip()
+    return OFFICIALCLUBS.get(officialName, officialName)
 
 if __name__ == "__main__":
-    # Quick standalone test of alias standardization
-    sample_names = ["Man Utd", "  Paris SG ", "Internazionale", "Deportivo La Coruña"]
-    standardized = [standardize_team_name(team) for team in sample_names]
-    for raw, clean in zip(sample_names, standardized):
-        print(f"'{raw}' -> '{clean}'")
+    exNames = ["Man United", " Arsenal ", "Barcelona", "Inter", "Dortmund"] # teams that eFootball is partnered with!
+    for name in exNames:
+        print(f"{name} is mapped to {mapClubNames(name)}")
