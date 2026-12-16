@@ -102,13 +102,13 @@ class League:
     def __str__(self):
         """
         Returns a summary of the league and its stored data in a readable format:
-        [League Name | Seasons Tracked: season count]
+        [League Name | Total Seasons: season count]
         [Season Club Totals: total records]
         """
         recordTotal = sum(len(sznClubs) for sznClubs in self.clubs.values())
         return (
-            f"[{self.name} | Seasons Tracked: {len(self)}] \n"
-            f"[Season Club Totals: {recordTotal}]"
+            f"[{self.name} | Total Seasons: {len(self)}] \n"
+            f"[Total Seasons (All Clubs): {recordTotal}]"
         )
 
 
