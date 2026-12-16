@@ -1,139 +1,167 @@
 """
-Module: league_rules.py
-Authors: Daniel Liss, Sergio Espinal
-Course: AAI/CPE/EE 551 - Python Programming
-Description: Centralizes historical league sizes, standard relegation counts,
-             and season-specific restructuring exceptions for the top 5
-             European soccer leagues (1992-2026).
+leagueRules.py
+Author: Daniel Liss
+CPE/EE 551 Final Project
 
-Notable Historical Rule Exceptions Documented:
-    - Premier League (1994-1995): 22-team league reduced to 20 teams -> 4 relegated.
-    - La Liga (1996-1997): 22-team league reduced to 20 teams -> 4 relegated
-      (plus 18th-place relegation playoff).
-    - Serie A (2003-2004): 18-team league expanded to 20 teams -> only 3 relegated
-      directly (15th played playoff vs 6th in Serie B).
-    - Serie A (2005-2006): Calciopoli scandal resulted in administrative relegation
-      of Juventus (and initial demotions/point deductions).
-    - Ligue 1 (2019-2020): Season curtailed early due to COVID-19; 2 teams relegated
-      (Amiens and Toulouse).
-    - Ligue 1 (2022-2023): 20-team league reduced to 18 teams -> 4 relegated directly.
-    - Bundesliga (2008-2009 onward): Reintroduced relegation play-off for 16th place
-      (2 automatic relegation spots + 1 playoff spot).
+This code gets historical league sizes/relegation counts for the top 5 leagues
+
+Applicable exceptions:
+    Premier League [https://en.wikipedia.org/wiki/Premier_League]
+        (1994-1995): 22 teams --> 20 teams  (4 relegated)
+    LaLiga [https://en.wikipedia.org/wiki/La_Liga]
+        (1996-1997): 22 teams --> 20 teams (4 relegated + 18th-place relegation playoff)
+    Serie A [https://en.wikipedia.org/wiki/Serie_A]
+        (2003-2004): 18 teams --> 20 teams (3 relegated directly + 15th played relegation playoff vs 6th in Serie B)
+        (2005-2006): Administrative relegation of Juventus, and a lot of teams recieved point deductions [https://en.wikipedia.org/wiki/Calciopoli]
+    Ligue 1 [https://en.wikipedia.org/wiki/Ligue_1]
+        (2019-2020): 2 teams relegated directly due to COVID (Amiens and Toulouse)
+        (2022-2023): 20 teams --> 18 teams (4 relegated directly)
+    Bundesliga [https://en.wikipedia.org/wiki/Bundesliga]
+        (2008-2009): Relegation play-off for 16th place (2 relegated + 1 relegation playoff)
 """
 
-# Default modern format rules for each of the top 5 European leagues
-DEFAULT_LEAGUE_RULES: dict[str, dict[str, int]] = {
-    "Premier League": {"league_size": 20, "relegation_spots": 3},
-    "La Liga": {"league_size": 20, "relegation_spots": 3},
-    "Bundesliga": {"league_size": 18, "relegation_spots": 2},  # +16th place playoff
-    "Serie A": {"league_size": 20, "relegation_spots": 3},
-    "Ligue 1": {"league_size": 18, "relegation_spots": 2},     # +16th place playoff
+# the default rules for the top 5 leagues currently
+LEAGUERULESDEFAULT = {
+    "premier-league": {"size": 20, "relSpot": 3},
+    "la-liga": {"size": 20, "relSpot": 3},
+    "bundesliga": {"size": 18, "relSpot": 2},  # has a 16th place playoff, so either 2 or 3 teams can be relegated each year
+    "serie-a": {"size": 20, "relSpot": 3},
+    "ligue-1": {"size": 18, "relSpot": 2},     # also has a 16th place playoff
 }
 
-# Season-specific overrides where league size or relegated club count differed
-SEASON_RULE_OVERRIDES: dict[str, dict[str, dict[str, int]]] = {
-    "Premier League": {
-        "1992-1993": {"league_size": 22, "relegation_spots": 3},
-        "1993-1994": {"league_size": 22, "relegation_spots": 3},
-        "1994-1995": {"league_size": 22, "relegation_spots": 4},  # Downsized to 20
+# season overrides where either the league size or number of relegations differed
+SZNOVERRIDES = {
+    "premier-league": {
+        # 1992-1995 it was 22 teams w/3 relegation spots
+        "1992-1993": {"size": 22, "relSpot": 3},
+        "1993-1994": {"size": 22, "relSpot": 3},
+        "1994-1995": {"size": 22, "relSpot": 4}, # they did 4 relegations this year, and afterwards it was 20 teams
     },
-    "La Liga": {
-        "1995-1996": {"league_size": 22, "relegation_spots": 2},
-        "1996-1997": {"league_size": 22, "relegation_spots": 4},  # Downsized to 20
+    "la-liga": {
+        # due to a clerical error, 22 teams were in LaLiga from 1995-1997
+        "1995-1996": {"size": 22, "relSpot": 2},
+        "1996-1997": {"size": 22, "relSpot": 4}, # 4 relegation spots to get rid of the extras + after this it was downsized to 20 teams
     },
-    "Bundesliga": {
-        "1992-1993": {"league_size": 18, "relegation_spots": 3},
-        # 1993-1994 through 2007-2008 had 3 automatic relegation spots
-        **{
-            f"{yr}-{yr + 1}": {"league_size": 18, "relegation_spots": 3}
-            for yr in range(1993, 2008)
-        },
+        "bundesliga": {
+        # 1992-2008, it was 18 teams w/3 relegation spots
+        "1992-1993": {"size": 18, "relSpot": 3},
+        "1993-1994": {"size": 18, "relSpot": 3},
+        "1994-1995": {"size": 18, "relSpot": 3},
+        "1995-1996": {"size": 18, "relSpot": 3},
+        "1996-1997": {"size": 18, "relSpot": 3},
+        "1997-1998": {"size": 18, "relSpot": 3},
+        "1998-1999": {"size": 18, "relSpot": 3},
+        "1999-2000": {"size": 18, "relSpot": 3},
+        "2000-2001": {"size": 18, "relSpot": 3},
+        "2001-2002": {"size": 18, "relSpot": 3},
+        "2002-2003": {"size": 18, "relSpot": 3},
+        "2003-2004": {"size": 18, "relSpot": 3},
+        "2004-2005": {"size": 18, "relSpot": 3},
+        "2005-2006": {"size": 18, "relSpot": 3},
+        "2006-2007": {"size": 18, "relSpot": 3},
+        "2007-2008": {"size": 18, "relSpot": 3},
     },
-    "Serie A": {
-        # 1992-1993 through 2003-2004 were 18-team seasons
-        **{
-            f"{yr}-{yr + 1}": {"league_size": 18, "relegation_spots": 4}
-            for yr in range(1992, 2003)
-        },
-        "2003-2004": {"league_size": 18, "relegation_spots": 3},  # Expanded to 20
+    "serie-a": {
+        # 1992-2004 were 18-team seasons
+        "1992-1993": {"size": 18, "relSpot": 4},
+        "1993-1994": {"size": 18, "relSpot": 4},
+        "1994-1995": {"size": 18, "relSpot": 4},
+        "1995-1996": {"size": 18, "relSpot": 4},
+        "1996-1997": {"size": 18, "relSpot": 4},
+        "1997-1998": {"size": 18, "relSpot": 4},
+        "1998-1999": {"size": 18, "relSpot": 4},
+        "1999-2000": {"size": 18, "relSpot": 4},
+        "2000-2001": {"size": 18, "relSpot": 4},
+        "2001-2002": {"size": 18, "relSpot": 4},
+        "2002-2003": {"size": 18, "relSpot": 4},
+        "2003-2004": {"size": 18, "relSpot": 3}, # because the next year was 20 teams, only 3 were relegated
     },
-    "Ligue 1": {
-        # 1997-1998 through 2001-2002 were 18-team seasons
-        **{
-            f"{yr}-{yr + 1}": {"league_size": 18, "relegation_spots": 3}
-            for yr in range(1997, 2002)
-        },
-        # 2002-2003 through 2021-2022 were 20-team seasons (mostly 3 relegated)
-        **{
-            f"{yr}-{yr + 1}": {"league_size": 20, "relegation_spots": 3}
-            for yr in range(2002, 2022)
-        },
-        "2019-2020": {"league_size": 20, "relegation_spots": 2},  # COVID-19 shortened
-        "2022-2023": {"league_size": 20, "relegation_spots": 4},  # Downsized to 18
+    "ligue-1": {
+        # 1997-2002 had 18 teams
+        "1997-1998": {"size": 18, "relSpot": 3},
+        "1998-1999": {"size": 18, "relSpot": 3},
+        "1999-2000": {"size": 18, "relSpot": 3},
+        "2000-2001": {"size": 18, "relSpot": 3},
+        "2001-2002": {"size": 18, "relSpot": 3},
+        # 2002-2023 had 20 teams
+        "2002-2003": {"size": 20, "relSpot": 3},
+        "2003-2004": {"size": 20, "relSpot": 3},
+        "2004-2005": {"size": 20, "relSpot": 3},
+        "2005-2006": {"size": 20, "relSpot": 3},
+        "2006-2007": {"size": 20, "relSpot": 3},
+        "2007-2008": {"size": 20, "relSpot": 3},
+        "2008-2009": {"size": 20, "relSpot": 3},
+        "2009-2010": {"size": 20, "relSpot": 3},
+        "2010-2011": {"size": 20, "relSpot": 3},
+        "2011-2012": {"size": 20, "relSpot": 3},
+        "2012-2013": {"size": 20, "relSpot": 3},
+        "2013-2014": {"size": 20, "relSpot": 3},
+        "2014-2015": {"size": 20, "relSpot": 3},
+        "2015-2016": {"size": 20, "relSpot": 3},
+        "2016-2017": {"size": 20, "relSpot": 3},
+        "2017-2018": {"size": 20, "relSpot": 3},
+        "2018-2019": {"size": 20, "relSpot": 3},
+        "2019-2020": {"size": 20, "relSpot": 2}, # COVID-19 shortened this season, with 2 automatic relegations
+        "2020-2021": {"size": 20, "relSpot": 3},
+        "2021-2022": {"size": 20, "relSpot": 3},
+        "2022-2023": {"size": 20, "relSpot": 4}, # after this year it normalized to the defaults
     },
+
 }
 
-
-def get_relegation_count(league_name: str, season: str) -> int:
+def relCount(league, season):
     """
-    Retrieves the number of relegated clubs for a specific league and season.
-
-    Args:
-        league_name (str): Standardized league name (e.g., "Premier League").
-        season (str): Season string (e.g., "1994-1995").
-
-    Returns:
-        int: Number of clubs relegated in that league and season.
-
-    Raises:
-        KeyError: If the league_name is not recognized.
+    Retrieves the number of relegated clubs for a specific league and season
+    Returns the number of clubs relegated in that season
+    If the league name is not recognized, it raises a KeyError
     """
-    if league_name not in DEFAULT_LEAGUE_RULES:
-        raise KeyError(f"Unknown league '{league_name}'. Valid leagues: {list(DEFAULT_LEAGUE_RULES.keys())}")
+    if league not in LEAGUERULESDEFAULT:
+        raise KeyError(f"Unknown league {league}")
 
-    league_overrides = SEASON_RULE_OVERRIDES.get(league_name, {})
-    if season in league_overrides:
-        return league_overrides[season]["relegation_spots"]
+    overrides = SZNOVERRIDES.get(league, {})
+    if season in overrides:
+        return overrides[season]["relSpot"]
 
-    return DEFAULT_LEAGUE_RULES[league_name]["relegation_spots"]
+    return LEAGUERULESDEFAULT[league]["relSpot"]
 
 
-def get_league_size(league_name: str, season: str) -> int:
+def leagueSize(league, season):
     """
-    Retrieves the expected total number of teams in a league for a given season.
-
-    Raises:
-        KeyError: If the league_name is not recognized.
+    For a given season, it finds the expected length of the league
+    The overrides are then checked to see if specific one-off rules exist
+    If there's an error with the league, it raises a KeyError
     """
-    if league_name not in DEFAULT_LEAGUE_RULES:
-        raise KeyError(f"Unknown league '{league_name}'.")
+    if league not in LEAGUERULESDEFAULT:
+        raise KeyError(f"Unknown league {league}")
 
-    league_overrides = SEASON_RULE_OVERRIDES.get(league_name, {})
-    if season in league_overrides:
-        return league_overrides[season]["league_size"]
+    overrides = SZNOVERRIDES.get(league, {})
+    if season in overrides:
+        return overrides[season]["size"]
 
-    return DEFAULT_LEAGUE_RULES[league_name]["league_size"]
+    return LEAGUERULESDEFAULT[league]["size"]
 
 
-def get_survival_cutoff_position(league_name: str, season: str) -> int:
+def survivalPos(league, season):
     """
-    Returns the lowest safe table position (e.g., 17th in a 20-team league
-    with 3 relegation spots) required to survive relegation.
+    Using the size of the league and its relegation positions it returns the first survival position
+    (for a league of 20 w/3 relegations, survival is at position 17)
     """
-    size = get_league_size(league_name, season)
-    relegated = get_relegation_count(league_name, season)
-    return size - relegated
+    table = leagueSize(league, season)
+    relegation = relCount(league, season)
+    size = table - relegation
+    return size
 
 
 if __name__ == "__main__":
-    # Quick standalone verification of normal vs. exceptional seasons
-    test_cases = [
-        ("Premier League", "1999-2000"),
-        ("Premier League", "1994-1995"),
-        ("Ligue 1", "2022-2023"),
-        ("Bundesliga", "2015-2016"),
+    # quick test that prints league, year, size, number of relegated, and size
+    testCases = [
+        ("premier-league", "1994-1995"),
+        ("premier-league", "1999-2000"),
+        ("ligue-1", "2022-2023"),
+        ("bundesliga", "2015-2016"),
     ]
-    for league, yr in test_cases:
-        spots = get_relegation_count(league, yr)
-        cutoff = get_survival_cutoff_position(league, yr)
-        print(f"{league} ({yr}): {spots} relegated | Safe cutoff position: #{cutoff}")
+    for league, year in testCases:
+        numOfRel = relCount(league, year)
+        leagSize = leagueSize(league, year)
+        posOfSurv = survivalPos(league, year)
+        print(f"{league} ({year}):\n - League Size: {leagSize}\n - Number of Relegations: {numOfRel}\n - Survival Threshhold: #{posOfSurv}")

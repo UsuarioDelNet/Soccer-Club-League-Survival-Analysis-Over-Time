@@ -1,204 +1,183 @@
 """
-Module: analysis.py
-Authors: Daniel Liss, Sergio Espinal
-Course: AAI/CPE/EE 551 - Python Programming
-Description: Core statistical and historical analysis engine for evaluating
-             newly promoted club survival probabilities, survival point/goal
-             thresholds, and cross-league trends over time.
+analysis.py
+Author: Daniel Liss
+CPE/EE 551 Final Project
+
+Evaluates newly promoted club survival probabilities and survival point/goal thresholds, and compares these threshholds across eras and leagues
 """
 
-from typing import Generator
 import numpy as np
 import pandas as pd
 
 from modules.club import Club
 from modules.league import League
-from modules.leagueRules import get_survival_cutoff_position
-from modules.teamMapping import standardize_team_name
+from modules.leagueRules import survivalPos
 
-
-def iter_consecutive_seasons(
-    league: League,
-) -> Generator[tuple[str, list[Club], str, list[Club]], None, None]:
+def consecSznGen(league):
     """
-    Generator function yielding consecutive season pairs (prev_season, prev_clubs,
-    curr_season, curr_clubs) in chronological order (satisfies Part 2, Req 3).
+    Generator yielding (prevSeason, prevClubs, currSeason, currClubs) in chronological order.
     """
-    ordered_seasons = sorted(league.seasons)
-    for idx in range(1, len(ordered_seasons)):
-        prev_season = ordered_seasons[idx - 1]
-        curr_season = ordered_seasons[idx]
+    sortedSzn = sorted(league.szn)
+    sznCount = len(sortedSzn)
+    for szn in range(1, sznCount):
+        prevSzn = sortedSzn[szn - 1]
+        newSzn = sortedSzn[szn]
         yield (
-            prev_season,
-            league.get_season_standings(prev_season),
-            curr_season,
-            league.get_season_standings(curr_season),
+            prevSzn,
+            league.seasonStandings(prevSzn),
+            newSzn,
+            league.seasonStandings(newSzn),
         )
 
 
-def identify_movement(
-    prev_season_clubs: list[Club],
-    curr_season_clubs: list[Club],
-) -> dict[str, set[str]]:
+def identifyMovement(prevSznClubs, newSznClubs):
     """
-    Compares two consecutive seasons using set operations to identify
-    newly promoted (entering) and relegated (departing) clubs.
-
-    Args:
-        prev_season_clubs (list[Club]): Club objects from season N-1.
-        curr_season_clubs (list[Club]): Club objects from season N.
-
-    Returns:
-        dict[str, set[str]]: Dictionary with keys 'promoted', 'relegated', and 'retained'.
+    Compares two consecutive seasons with set operations to find
+    - promoted clubs (only new season)
+    - relegated clubs (only prev season)
+    - surviving clubs (both seasons)
     """
-    prev_teams: set[str] = {standardize_team_name(c.name) for c in prev_season_clubs}
-    curr_teams: set[str] = {standardize_team_name(c.name) for c in curr_season_clubs}
+    prevClubs = {club.name for club in prevSznClubs}
+    newClubs = {club.name for club in newSznClubs}
 
-    promoted_teams = curr_teams - prev_teams
-    relegated_teams = prev_teams - curr_teams
-    retained_teams = prev_teams & curr_teams
+    promotedClubs = newClubs - prevClubs
+    relegatedClubs = prevClubs - newClubs
+    survivedClubs = prevClubs & newClubs
 
-    # Update Club flags in-place so objects reflect their movement status
-    for club in curr_season_clubs:
-        clean_name = standardize_team_name(club.name)
-        club.is_promoted = clean_name in promoted_teams
+    # Update Club object flags in-place using actual season-to-season movement
+    for club in newSznClubs:
+        club.promoted = club.name in promotedClubs
 
-    for club in prev_season_clubs:
-        clean_name = standardize_team_name(club.name)
-        club.is_relegated = clean_name in relegated_teams
+    for club in prevSznClubs:
+        club.relegated = club.name in relegatedClubs
 
     return {
-        "promoted": promoted_teams,
-        "relegated": relegated_teams,
-        "retained": retained_teams,
+        "promoted": promotedClubs,
+        "relegated": relegatedClubs,
+        "survived": survivedClubs,
     }
 
 
-def calculate_survival_threshold(
-    league_name: str,
-    season: str,
-    standings: list[Club],
-) -> tuple[int, int]:
+def survivalThreshold(league, season, standings):
     """
     Determines the minimum points and goal difference required to survive
     relegation in a given league season (defined by the lowest-ranking safe club).
-
-    Returns:
-        tuple[int, int]: (survival_points_threshold, survival_gd_threshold).
-
-    Raises:
-        ValueError: If standings are empty or cutoff position exceeds table size.
     """
     if not standings:
-        raise ValueError(f"Cannot compute survival threshold: empty standings for {league_name} {season}.")
+        raise ValueError(f"Empty standings for {league} {season}.")
 
-    sorted_table = sorted(standings, key=lambda c: c.position)
-    cutoff_pos = get_survival_cutoff_position(league_name, season)
+    sortedTable = sorted(standings, key=lambda c: c.position)
+    survPos = survivalPos(league, season)
 
-    if cutoff_pos > len(sorted_table) or cutoff_pos < 1:
+    if survPos > len(sortedTable) or survPos < 1:
         raise ValueError(
-            f"Invalid cutoff position {cutoff_pos} for table size {len(sorted_table)}."
+            f"Invalid cutoff position {survPos} for table size {len(sortedTable)}."
         )
 
-    # Mark clubs finishing below cutoff as relegated for this season
-    for club in sorted_table:
-        if club.position > cutoff_pos:
-            club.is_relegated = True
-        else:
-            club.is_relegated = False
-
-    safe_cutoff_club = sorted_table[cutoff_pos - 1]
-    return (safe_cutoff_club.points, safe_cutoff_club.goal_difference)
+    safeSurvClub = sortedTable[survPos - 1]
+    return (safeSurvClub.pts, safeSurvClub.gd)
 
 
-def calculate_survival_rate(
-    league: League,
-    season: str,
-    promoted_names: set[str],
-) -> float:
+def survivalRate(league, season, whosPromoted, nextSeasonClubs=None):
     """
     Calculates the percentage (0.0 to 100.0) of newly promoted clubs that
     survived relegation in their first season back in the top division.
     """
-    if not promoted_names:
+    if not whosPromoted:
         return 0.0
 
-    standings = league.get_season_standings(season)
-    cutoff_pos = get_survival_cutoff_position(league.name, season)
-
-    promoted_clubs = [
+    standings = league.seasonStandings(season)
+    promotedClubs = [
         club for club in standings
-        if standardize_team_name(club.name) in promoted_names
+        if club.name in whosPromoted
     ]
 
-    if not promoted_clubs:
+    if not promotedClubs:
         return 0.0
 
-    survivors = [club for club in promoted_clubs if club.position <= cutoff_pos]
-    rate = (len(survivors) / len(promoted_clubs)) * 100.0
+    if nextSeasonClubs is not None:
+        nextSeasonTeams = {c.name for c in nextSeasonClubs}
+        survivors = [
+            club for club in promotedClubs
+            if club.name in nextSeasonTeams
+        ]
+    else:
+        cutoffPos = survivalPos(league.name, season)
+        survivors = [club for club in promotedClubs if club.position <= cutoffPos]
+
+    rate = (len(survivors) / len(promotedClubs)) * 100.0
     return round(float(rate), 2)
 
 
-def get_historical_results(league: League) -> pd.DataFrame:
+def getHistoricalResults(league):
     """
-    Processes all consecutive seasons in a League using a generator and
-    organizes season-by-season survival metrics into a Pandas DataFrame.
+    Processes all consecutive seasons in a League and organizes
+    season-by-season survival metrics into a Pandas DataFrame.
     """
-    records: list[dict] = []
+    records = []
+    sortedSeasons = sorted(league.seasons)
 
-    for prev_season, prev_clubs, curr_season, curr_clubs in iter_consecutive_seasons(league):
-        movement = identify_movement(prev_clubs, curr_clubs)
-        promoted_set = movement["promoted"]
+    for idx, (prevSeason, prevClubs, currSeason, currClubs) in enumerate(consecSznGen(league)):
+        movement = identifyMovement(prevClubs, currClubs)
+        promotedSet = movement["promoted"]
 
-        pts_thresh, gd_thresh = calculate_survival_threshold(
-            league.name, curr_season, curr_clubs
+        nextIdx = idx + 2
+        nextClubs = (
+            league.seasonStandings(sortedSeasons[nextIdx])
+            if nextIdx < len(sortedSeasons)
+            else None
         )
-        survival_pct = calculate_survival_rate(league, curr_season, promoted_set)
 
-        # Separate newly promoted vs. established clubs for performance comparison
-        promoted_objs = [
-            c for c in curr_clubs if standardize_team_name(c.name) in promoted_set
+        ptsThresh, gdThresh = calculateSurvivalThreshold(
+            league.name, currSeason, currClubs
+        )
+        survivalPct = calculateSurvivalRate(
+            league, currSeason, promotedSet, nextSeasonClubs=nextClubs
+        )
+
+        promotedObjs = [
+            c for c in currClubs if c.name in promotedSet
         ]
-        established_objs = [
-            c for c in curr_clubs if standardize_team_name(c.name) not in promoted_set
+        establishedObjs = [
+            c for c in currClubs if c.name not in promotedSet
         ]
 
-        avg_promoted_pts = (
-            float(np.mean([c.points for c in promoted_objs])) if promoted_objs else np.nan
+        avgPromotedPts = (
+            float(np.mean([c.pts for c in promotedObjs])) if promotedObjs else np.nan
         )
-        avg_established_pts = (
-            float(np.mean([c.points for c in established_objs])) if established_objs else np.nan
+        avgEstablishedPts = (
+            float(np.mean([c.pts for c in establishedObjs])) if establishedObjs else np.nan
         )
-        points_gap = (
-            round(avg_established_pts - avg_promoted_pts, 2)
-            if not np.isnan(avg_promoted_pts)
+        pointsGap = (
+            round(avgEstablishedPts - avgPromotedPts, 2)
+            if not np.isnan(avgPromotedPts)
             else np.nan
         )
 
         records.append(
             {
                 "league": league.name,
-                "season": curr_season,
-                "promoted_count": len(promoted_objs),
-                "survival_rate_pct": survival_pct,
-                "survival_points_threshold": pts_thresh,
-                "survival_gd_threshold": gd_thresh,
-                "avg_promoted_points": round(avg_promoted_pts, 2) if not np.isnan(avg_promoted_pts) else None,
-                "avg_established_points": round(avg_established_pts, 2) if not np.isnan(avg_established_pts) else None,
-                "competitive_points_gap": points_gap,
+                "season": currSeason,
+                "promoted_count": len(promotedObjs),
+                "survival_rate_pct": survivalPct,
+                "survival_points_threshold": ptsThresh,
+                "survival_gd_threshold": gdThresh,
+                "avg_promoted_points": round(avgPromotedPts, 2) if not np.isnan(avgPromotedPts) else None,
+                "avg_established_points": round(avgEstablishedPts, 2) if not np.isnan(avgEstablishedPts) else None,
+                "competitive_points_gap": pointsGap,
             }
         )
 
     return pd.DataFrame(records)
 
 
-def calculate_average_statistics(league: League) -> dict[str, float]:
+def calculateAverageStatistics(league):
     """
     Computes overall historical summary statistics across all analyzed seasons
     for a single League using NumPy.
     """
-    history_df = get_historical_results(league)
-    if history_df.empty:
+    historyDf = getHistoricalResults(league)
+    if historyDf.empty:
         return {
             "mean_survival_rate": 0.0,
             "mean_points_threshold": 0.0,
@@ -207,38 +186,37 @@ def calculate_average_statistics(league: League) -> dict[str, float]:
             "mean_competitive_gap": 0.0,
         }
 
-    survival_rates = history_df["survival_rate_pct"].dropna().to_numpy(dtype=float)
-    pts_thresholds = history_df["survival_points_threshold"].dropna().to_numpy(dtype=float)
-    gd_thresholds = history_df["survival_gd_threshold"].dropna().to_numpy(dtype=float)
-    comp_gaps = history_df["competitive_points_gap"].dropna().to_numpy(dtype=float)
+    survivalRates = historyDf["survival_rate_pct"].dropna().to_numpy(dtype=float)
+    ptsThresholds = historyDf["survival_points_threshold"].dropna().to_numpy(dtype=float)
+    gdThresholds = historyDf["survival_gd_threshold"].dropna().to_numpy(dtype=float)
+    compGaps = historyDf["competitive_points_gap"].dropna().to_numpy(dtype=float)
 
     return {
-        "mean_survival_rate": round(float(np.mean(survival_rates)), 2),
-        "mean_points_threshold": round(float(np.mean(pts_thresholds)), 2),
-        "std_points_threshold": round(float(np.std(pts_thresholds)), 2),
-        "mean_gd_threshold": round(float(np.mean(gd_thresholds)), 2),
-        "mean_competitive_gap": round(float(np.mean(comp_gaps)), 2),
+        "mean_survival_rate": round(float(np.mean(survivalRates)), 2),
+        "mean_points_threshold": round(float(np.mean(ptsThresholds)), 2),
+        "std_points_threshold": round(float(np.std(ptsThresholds)), 2),
+        "mean_gd_threshold": round(float(np.mean(gdThresholds)), 2),
+        "mean_competitive_gap": round(float(np.mean(compGaps)), 2),
     }
 
 
-def compare_leagues(leagues: list[League]) -> pd.DataFrame:
+def compareLeagues(leagues):
     """
     Compares historical survival probabilities, point thresholds, and
     competitive gaps across multiple League objects using zip().
     """
-    league_names = [lg.name for lg in leagues]
-    league_stats = [calculate_average_statistics(lg) for lg in leagues]
+    leagueNames = [lg.name for lg in leagues]
+    leagueStats = [calculateAverageStatistics(lg) for lg in leagues]
 
-    comparison_rows: list[dict] = []
-    for name, stats in zip(league_names, league_stats):
+    comparisonRows = []
+    for name, stats in zip(leagueNames, leagueStats):
         row = {"league": name}
         row.update(stats)
-        comparison_rows.append(row)
+        comparisonRows.append(row)
 
-    return pd.DataFrame(comparison_rows).sort_values(
+    return pd.DataFrame(comparisonRows).sort_values(
         by="mean_survival_rate", ascending=True
     ).reset_index(drop=True)
-
 
 if __name__ == "__main__":
     # Quick standalone verification using synthetic consecutive seasons
@@ -267,5 +245,5 @@ if __name__ == "__main__":
     for team, pos, pts, gd in s2_teams:
         test_league.add_club(Club(team, "2000-2001", pos, pts, gd))
 
-    df_res = get_historical_results(test_league)
+    df_res = getHistoricalResults(test_league)
     print(df_res.to_string(index=False))

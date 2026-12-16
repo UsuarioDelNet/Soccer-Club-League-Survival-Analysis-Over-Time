@@ -34,7 +34,7 @@ class League:
         self.seasons = []
         self.clubs = {}
 
-    def add_club(self, club):
+    def addClub(self, club):
         """
         Adds a Club object to its corresponding season in the league
         If the object is not a Club instance, it raises a TypeError
@@ -121,7 +121,7 @@ if __name__ == "__main__":
     ligue1 = League("Ligue 1")
 
     deportivo = Club("Deportivo A Coruna", "1999-2000", 1, 69, 22)
-    laLiga.add_club(deportivo)
+    laLiga.addClub(deportivo)
 
     print(laLiga)
-    print(f"Seasons in La Liga: {len(laLiga)}")
+    print(f"Seasons in LaLiga: {len(laLiga)}")

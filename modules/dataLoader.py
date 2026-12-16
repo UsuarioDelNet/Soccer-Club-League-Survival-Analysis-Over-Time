@@ -4,13 +4,14 @@ Author: Daniel Liss
 CPE/EE 551 Final Project
 
 Locates, loads, cleans, and validates the data from the CSV files in the "data" folder using pathlib and Pandas.
+source consulted: https://pandas.pydata.org/docs/reference/api/pandas.to_numeric.html
 """
 
 from pathlib import Path
 import pandas as pd
 # to get the names of the clubs consistent w/their official names
 from modules.nameNormalization import normalizeName
-from modules.teamMapping import mapClubNames
+from modules.clubMapping import mapClubNames
 
 # the default path to the data folder
 # all in caps bc its a constant variable
@@ -59,7 +60,7 @@ def validateData(df, sourceName="dataset"):
     missingCols = set(ALLCOLUMNS) - set(df.columns)
     if missingCols:
         raise ValueError(
-            f"The {sourceName} dataset is missing the columns: {sorted(missingCols)}"
+            f"The {sourceName} dataset is missing {sorted(missingCols)}"
         )
 
     # if any team row is missing data drop it and raise an error
@@ -68,7 +69,6 @@ def validateData(df, sourceName="dataset"):
         raise ValueError(f"The {sourceName} dataset has no valid team rows") # only raise this if the entire dataset had to be dropped
 
     # make all stat columns ints
-    # source consulted: https://pandas.pydata.org/docs/reference/api/pandas.to_numeric.html
     for col in NUMERICCOLUMNS:
         df[col] = pd.to_numeric(df[col], errors="coerce") # any non-numeric values are converted to NaN
         # and this catches those NaN values + raises an error

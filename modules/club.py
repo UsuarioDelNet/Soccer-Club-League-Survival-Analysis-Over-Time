@@ -113,7 +113,7 @@ class Club:
 
 
 if __name__ == "__main__":
-    # just a quick Club object test (deportivo champions of laliga!!)
+    # just a quick Club object test (deportivo campeones de laliga!!)
     deportivo = Club(
         name="Deportivo A Coruna",
         season="1999-2000",

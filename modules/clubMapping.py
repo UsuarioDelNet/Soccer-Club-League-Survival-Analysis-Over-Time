@@ -1,5 +1,5 @@
 """
-teamMapping.py
+clubMapping.py
 Author: Daniel Liss
 CPE/EE 551 Final Project
 
@@ -8,7 +8,7 @@ Changes the shorthand club names in the data to their official club names
 
 OFFICIALCLUBS = {
     # dupes are handled in nameNormalization.py
-    # Bundesliga (44/44)
+    # Bundesliga
     "Aachen": "Alemannia Aachen",
     "Augsburg": "FC Augsburg",
     "Bayern Munich": "FC Bayern Munich",
@@ -54,7 +54,7 @@ OFFICIALCLUBS = {
     "Werder Bremen": "SV Werder Bremen",
     "Wolfsburg": "VfL Wolfsburg",
 
-    # LaLiga (48/48)
+    # LaLiga
     "Alaves": "Deportivo Alavés",
     "Albacete": "Albacete Balompié",
     "Almeria": "UD Almería",
@@ -104,7 +104,7 @@ OFFICIALCLUBS = {
     "Xerez": "Xerez CD",
     "Zaragoza": "Real Zaragoza",
 
-    # Ligue 1 (45/45)
+    # Ligue 1
     "Ajaccio": "AC Ajaccio",
     "Ajaccio GFCO": "Gazélec Ajaccio",
     "Amiens": "Amiens SC",
@@ -151,7 +151,7 @@ OFFICIALCLUBS = {
     "Troyes": "ESTAC Troyes",
     "Valenciennes": "Valenciennes FC",
 
-    # Premier League (51/51)
+    # Premier League
     "Arsenal": "Arsenal FC",
     "Aston Villa": "Aston Villa FC",
     "Barnsley": "Barnsley FC",
@@ -204,7 +204,7 @@ OFFICIALCLUBS = {
     "Wimbledon": "Wimbledon FC",
     "Wolves": "Wolverhampton Wanderers FC",
 
-    # Serie A (52/52)
+    # Serie A
     "Ancona": "AC Ancona",
     "Ascoli": "Ascoli Calcio 1898 FC",
     "Atalanta": "Atalanta BC",
@@ -268,6 +268,6 @@ def mapClubNames(name):
     return OFFICIALCLUBS.get(officialName, officialName)
 
 if __name__ == "__main__":
-    exNames = ["Man United", " Arsenal ", "Barcelona", "Inter", "Dortmund"] # teams that eFootball is partnered with!
+    exNames = ["Man United", "Arsenal ", "Barcelona", "Inter", "Dortmund"] # teams that eFootball is partnered with!
     for name in exNames:
         print(f"{name} is mapped to {mapClubNames(name)}")

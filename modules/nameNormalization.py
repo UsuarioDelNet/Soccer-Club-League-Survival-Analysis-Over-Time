@@ -5,8 +5,8 @@ CPE/EE 551 Final Project
 
 A few clubs in the code were duplicated (spelling errors, misnaming)
 This code normalizes them so they all point to the same club when gathering data
-(separate from teamMapping.py because this gets rid of duplicates before mapping to the official name)
-(and also because teamMapping.py is so long loool)
+(separate from clubMapping.py because this gets rid of duplicates before mapping to the official name)
+(and also because clubMapping.py is so long loool)
 """
 
 CLUBDUPES = {
