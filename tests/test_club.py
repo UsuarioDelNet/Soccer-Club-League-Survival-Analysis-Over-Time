@@ -1,33 +1,34 @@
 """
-Module: test_club.py
-Authors: Daniel Liss, Sergio Espinal
-Course: AAI/CPE/EE 551 - Python Programming
-Description: Unit tests for the Club class methods, dunder methods,
-             and input validation exceptions.
+test_club.py
+Author: Daniel Liss
+CPE/EE 551 Final Project
+
+PyTest 1, testing for the Club class + its underscore methods
 """
 
 import pytest
 from modules.club import Club
 
 
-def test_club_creation_and_methods() -> None:
-    """Validates Club initialization, points_per_game(), and __str__()."""
+def test_clubCreation():
+    """creates a club, and checks ppg() and __str__()."""
     deportivo = Club(
-        name="Deportivo La Coruña",
-        season="2000-2001",
-        position=2,
-        points=73,
-        goal_difference=23,
-        matches_played=38,
+        name="La Coruna",
+        season="1999-2000",
+        position=1,
+        pts=69,
+        gd=22,
     )
     assert deportivo.name == "Deportivo La Coruña"
-    assert deportivo.points_per_game() == 1.92
-    assert deportivo.did_survive() is True
-    assert "Deportivo La Coruña (2000-2001)" in str(deportivo)
+    assert deportivo.ppg() == 1.82
+    assert deportivo.survived() is True
+    assert "Deportivo La Coruña (1999-2000)" in str(deportivo)
 
 
-def test_club_equality() -> None:
-    """Validates __eq__() compares clubs by name and season."""
+def test_clubEq():
+    """ 
+    tests __eq__() (which compares clubs by name and season) to make sure it functions properly and can discern distinct seasons
+    """
     c1 = Club("Arsenal", "2003-2004", 1, 90, 47)
     c2 = Club("Arsenal", "2003-2004", 1, 90, 47)
     c3 = Club("Arsenal", "2004-2005", 2, 83, 51)
@@ -36,14 +37,16 @@ def test_club_equality() -> None:
     assert c1 != c3
 
 
-def test_club_invalid_inputs() -> None:
-    """Ensures ValueError and ZeroDivisionError are raised on bad inputs."""
+def test_clubNull():
+    """
+    tests invalid inputs (the Value/ZeroDivision Errors I had put in the code)
+    """
     with pytest.raises(ValueError):
-        Club(name="", season="2020-2021", position=1, points=80, goal_difference=40)
+        Club(name="", season="2020-2021", position=1, pts=80, gd=40)
 
     with pytest.raises(ValueError):
-        Club(name="Chelsea", season="2020-2021", position=0, points=-5, goal_difference=10)
+        Club(name="Chelsea", season="2020-2021", position=0, pts=-5, gd=10)
 
-    zero_matches_club = Club("Test FC", "2020-2021", 10, 0, 0, matches_played=0)
+    valErClub = Club("I Dont Exist", "2020-2021", 10, 0, 0, played=0)
     with pytest.raises(ZeroDivisionError):
-        zero_matches_club.points_per_game()
+        valErClub.ppg()

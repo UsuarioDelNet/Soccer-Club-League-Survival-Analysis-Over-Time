@@ -6,6 +6,8 @@ CPE/EE 551 Final Project
 Club is a football club instance containing its performance over a season
 """
 
+from modules.nameNormalization import normalizeName
+from modules.clubMapping import mapClubNames
 
 class Club:
     """
@@ -41,7 +43,7 @@ class Club:
         if pts < 0:
             raise ValueError("Points must be at least 0.")
 
-        self.name = str(name).strip()
+        self.name = mapClubNames(normalizeName(str(name).strip()))
         self.season = str(season).strip()
         self.position = int(position)
         self.pts = int(pts)
@@ -115,7 +117,7 @@ class Club:
 if __name__ == "__main__":
     # just a quick Club object test (deportivo campeones de laliga!!)
     deportivo = Club(
-        name="Deportivo A Coruna",
+        name="La Coruna",
         season="1999-2000",
         position=1,
         pts=69,
