@@ -144,4 +144,4 @@ Daniel Liss
 - main.ipynb
 - README.md
 
-Project Video: <Paste your Unlisted YouTube URL here>
+Project Video: https://youtu.be/8qAk3bTD1dQ ([or click here!](https://youtu.be/8qAk3bTD1dQ))
