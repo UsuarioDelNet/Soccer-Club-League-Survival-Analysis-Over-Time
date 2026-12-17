@@ -73,7 +73,7 @@ cd Soccer-Club-League-Survival-Analysis-Over-Time
 python -m pip install -r requirements.txt
 ### 3. Now, to run the Notebook itself
 1. Launch Jupyter Notebook (or open the project folder in VS Code which is how I made it)
-2. Make sure to select the proper kernel! The one I found work was Python 3.14 (64-bit)
+2. Make sure to select the proper kernel! The one I found worked was Python 3.14 (64-bit)
 3. In Notebook, hit Restart Kernel and Run All Cells | In VS Code, hit Restart and then hit Run All
 4. Most of the code runs automatically BUT the final two cells look for user input
    - Pick a league
