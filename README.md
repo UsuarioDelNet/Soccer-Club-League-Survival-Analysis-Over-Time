@@ -64,8 +64,10 @@ Required Libraries:
 
 ## INSTRUCTIONS
 Or: how do I install this thing?!</br>
-I ran these commands thru CMD prompt (I only know Windows)
+I ran these commands thru the terminal in VS Code (I only know Windows)
 
+### Make sure Git is installed!
+winget install --id Git.Git -e --source winget
 ### 1. Clone the repository (the dataset is too big to download normally)
 git clone https://github.com/UsuarioDelNet/Soccer-Club-League-Survival-Analysis-Over-Time.git</br>
 cd Soccer-Club-League-Survival-Analysis-Over-Time
