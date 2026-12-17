@@ -144,4 +144,4 @@ Daniel Liss
 - main.ipynb
 - README.md
 
-Project Video: https://youtu.be/8qAk3bTD1dQ ([or click here!](https://youtu.be/8qAk3bTD1dQ))
+Project Video: [EE 551 Final Project Video | Daniel Liss (Group 17)](https://youtu.be/8qAk3bTD1dQ)
