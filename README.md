@@ -70,7 +70,7 @@ I ran these commands thru CMD prompt (I only know Windows)
 git clone https://github.com/UsuarioDelNet/Soccer-Club-League-Survival-Analysis-Over-Time.git</br>
 cd Soccer-Club-League-Survival-Analysis-Over-Time
 ### 2. Install the libraries!
-python -m pip install pandas numpy matplotlib pytest jupyter
+python -m pip install -r requirements.txt
 ### 3. Now, to run the Notebook itself
 1. Launch Jupyter Notebook (or open the project folder in VS Code which is how I made it)
 2. Make sure to select the proper kernel! The one I found work was Python 3.14 (64-bit)
