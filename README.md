@@ -67,7 +67,7 @@ Or: how do I install this thing?!</br>
 I ran these commands thru the terminal in VS Code (I only know Windows)
 
 ### Make sure Git is installed!
-winget install --id Git.Git
+winget install --id Git.Git</br>
 $evn:Path += ";C:\Program Files\Git\cmd"
 ### 1. Clone the repository (the dataset is too big to download normally)
 git clone https://github.com/UsuarioDelNet/Soccer-Club-League-Survival-Analysis-Over-Time.git</br>
